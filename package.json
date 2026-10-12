@@ -52,25 +52,20 @@
   },
   "devDependencies": {
     "coveralls": "^3.1.1",
-    "cpy-cli": "^3.1.1",
-    "docco": "^0.8.0",
-    "eslint": "^6.8.0",
-    "eslint-plugin-import": "^2.20.1",
-    "glob": "^7.1.6",
-    "gzip-size-cli": "^1.0.0",
+    "cpy-cli": "^7.0.0",
+    "docco": "^0.9.2",
+    "eslint": "^10.12.0",
+    "glob": "^15.0.0",
+    "globals": "^17.13.0",
+    "gzip-size-cli": "^5.1.0",
     "husky": "^9.1.7",
-    "karma": "^4.4.1",
-    "karma-qunit": "^4.1.2",
+    "karma": "^6.4.4",
+    "karma-qunit": "^4.2.3",
     "karma-sauce-launcher": "^4.3.6",
-    "nyc": "^15.1.0",
-    "patch-package": "^6.4.7",
-    "pretty-bytes-cli": "^1.0.0",
-    "qunit": "2.10.1",
-    "rollup": "^2.40.0",
-    "terser": "^4.6.13"
-  },
-  "overrides": {
-    "colors@>1.4.0": "1.4.0"
+    "nyc": "^18.0.0",
+    "qunit": "^2.26.0",
+    "rollup": "^2.80.0",
+    "terser": "^5.51.4"
   },
   "scripts": {
     "test": "npm run lint && npm run prepare-tests && npm run test-node",
@@ -89,8 +84,8 @@
     "build-esm": "npm run module-package-json && npm run minify-esm -- --source-map content=underscore-esm.js.map --source-map-url \" \" -o underscore-esm-min.js",
     "alias-bundle": "cpy --rename=underscore.js underscore-umd.js . && cpy --rename=underscore-min.js underscore-umd-min.js . && cpy --rename=underscore-min.js.map underscore-umd-min.js.map .",
     "build": "npm run bundle && npm run build-umd && npm run build-esm && npm run alias-bundle",
-    "doc": "patch-package && docco underscore-esm.js && docco modules/*.js -c docco.css -t docs/linked-esm.jst",
-    "weight": "npm run bundle && npm run minify-umd | gzip-size | pretty-bytes",
+    "doc": "docco underscore-esm.js && docco modules/*.js -c docco.css -t docs/linked-esm.jst",
+    "weight": "npm run bundle && npm run minify-umd | gzip-size",
     "prepublishOnly": "npm run build && npm run doc",
     "prepare": "husky",
     "containerize": "git config set core.hooksPath .husky"
