@@ -55,3 +55,24 @@ want to use generative AI assistance, please observe the following rules.
 
 * If you are contributing to learn, we strongly recommend that you skip AI
 assistance entirely.
+
+### Containerized development
+
+As of version 1.13.9, contributors have the option to run `npm` and other node commands inside a container. This will isolate anything that happens inside `node_modules` from the rest of your system, which gives you some protection against supply chain attacks like [Shai-Hulud][shaihulud]. If you want to switch to this workflow, the following steps will get you prepared.
+
+1. Set the environment variable `UNDERSCORE_DEV_OCI` to `podman` or `docker`, depending on which you want to use. To persist this setting so it keeps this value in every terminal even after you reboot, search the internet for `~/.profile` if you use a unixy system or `HKEY_CURRENT_USER\Environment` if you use Windows.
+
+2. Run `podman compose up -d` or `docker compose up -d`. This creates and launches two containers, `node` and `nginx`. The `node` container ensures you have all `node_modules` installed in a persistent [volume][docker-volume], then exits. The `nginx` container runs a local webserver so you can preview the documentation at http://localhost:8088 . To stop it, run `podman compose down` or `docker compose down`.
+
+3. Run `npm run containerize`. This configures our commit hooks to run inside the container.
+
+After these steps, you will notice that your `node_modules` folder is empty. This is because they are now stored in a container volume instead.
+
+From now on, any time you run `npm` or another node command while working on Underscore, prefix the command with `./cono` to run it inside the `node` container. For example, `npm run test` becomes `./cono npm run test`. The name "cono" is a shorthand for "containerized node".
+
+If you accidentally forget to prefix `./cono` when running `npm install`, `npm prepare` or `npm publish`, this will reset the commit hooks to run on your host machine. To fix this, run `npm run containerize` again, WITHOUT `./cono` (this is the only exception).
+
+Other than that, your workflow does not need to change. In particular, it is not necessary to run `{podman,docker} compose up -d` every time you work on Underscore; this is just a convenient way to make sure you have the latest dependencies installed and also start the local webserver.
+
+[shaihulud]: https://www.upguard.com/blog/the-shai-hulud-attack-explained
+[docker-volume]: https://docs.docker.com/get-started/docker-concepts/running-containers/persisting-container-data/
