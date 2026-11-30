@@ -409,6 +409,11 @@
     assert.ok(!_.isEqual(/(?:)/gi, /(?:)/g), 'Commutative equality is implemented for RegExps');
     assert.ok(!_.isEqual(/Curly/g, {source: 'Larry', global: true, ignoreCase: false, multiline: false}), 'RegExps and RegExp-like objects are not equal');
 
+    assert.ok(!_.isEqual(new Error('Curly'), new Error('Curly')), 'Distinct Error objects are not equal');
+    var sameError = new Error('Curly');
+    assert.ok(_.isEqual(sameError, sameError), 'An Error object is equal to itself');
+    assert.ok(!_.isEqual(new Error('Curly'), new Error('Larry')), 'Error objects with different messages are not equal');
+
     // Empty arrays, array-like objects, and object literals.
     assert.ok(_.isEqual({}, {}), 'Empty object literals are equal');
     assert.ok(_.isEqual([], []), 'Empty array literals are equal');

@@ -195,6 +195,8 @@ export default function isEqual(a, b) {
     case '[object Symbol]':
       if (SymbolProto.valueOf.call(a) === SymbolProto.valueOf.call(b)) continue;
       return tracker.abort();
+    case '[object Error]':
+      return tracker.abort();
     case '[object ArrayBuffer]':
     case tagDataView:
       // Coerce to typed array so we can fall through.
