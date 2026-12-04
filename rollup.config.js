@@ -1,4 +1,4 @@
-import glob from 'glob';
+import { globSync } from 'glob';
 import { filter } from './underscore-esm.js';
 import { outputConf, sourcemapConf, monolithConf } from './rollup.common.js';
 
@@ -45,7 +45,7 @@ export default [
   // and custom bundles.
   {
     input: filter(
-      glob.sync('modules/**/*.js'),
+      globSync('modules/**/*.js'),
       function(path) { return path !== 'modules/index-all.js'; }
     ),
     preserveModules: true,

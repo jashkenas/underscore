@@ -6,11 +6,11 @@ jobs:
       env:
         - DOWNGRADE=true
         - EXTRA=false
-    - node_js: 12
+    - node_js: 16
       env:
         - DOWNGRADE=false
         - EXTRA=false
-    - node_js: 16
+    - node_js: 24
       env:
         - DOWNGRADE=false
         - EXTRA=true
@@ -21,7 +21,8 @@ before_script:
   - "[ $DOWNGRADE = false ] || npm install rollup@1"
 script:
   - "[ $EXTRA = false ] || npm run lint"
-  - npm run prepare-tests
+  - npm run bunde-treeshake
+  - "[ $EXTRA = false ] || npm run bundle"
   - "[ $EXTRA = false ] || npm run build-umd"
   - "[ $EXTRA = false ] || npm run build-esm"
   - "[ $EXTRA = false ] || npm run doc"
