@@ -57,13 +57,12 @@
     "eslint": "^10.12.0",
     "glob": "^15.0.0",
     "globals": "^17.13.0",
-    "gzip-size-cli": "^1.0.0",
+    "gzip-size-cli": "^5.1.0",
     "husky": "^9.1.7",
     "karma": "^6.4.4",
     "karma-qunit": "^4.2.3",
     "karma-sauce-launcher": "^4.3.6",
     "nyc": "^18.0.0",
-    "pretty-bytes-cli": "^3.0.0",
     "qunit": "^2.26.0",
     "rollup": "^2.80.0",
     "terser": "^4.8.1"
@@ -86,7 +85,7 @@
     "alias-bundle": "cpy --rename=underscore.js underscore-umd.js . && cpy --rename=underscore-min.js underscore-umd-min.js . && cpy --rename=underscore-min.js.map underscore-umd-min.js.map .",
     "build": "npm run bundle && npm run build-umd && npm run build-esm && npm run alias-bundle",
     "doc": "patch-package && docco underscore-esm.js && docco modules/*.js -c docco.css -t docs/linked-esm.jst",
-    "weight": "npm run bundle && npm run minify-umd | gzip-size | pretty-bytes",
+    "weight": "npm run bundle && npm run minify-umd | gzip-size",
     "prepublishOnly": "npm run build && npm run doc",
     "prepare": "husky",
     "containerize": "git config set core.hooksPath .husky"
