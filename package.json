@@ -68,9 +68,6 @@
     "rollup": "^2.80.0",
     "terser": "^4.8.1"
   },
-  "overrides": {
-    "colors@>1.4.0": "1.4.0"
-  },
   "scripts": {
     "test": "npm run lint && npm run prepare-tests && npm run test-node",
     "coverage": "npm run prepare-tests && nyc npm run test-node && nyc report",
