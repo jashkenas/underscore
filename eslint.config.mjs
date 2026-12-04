@@ -15,6 +15,13 @@ export default defineConfig([{
 }, {
   files: ["modules/**/*"],
   languageOptions: {
+    ecmaVersion: 6,
     sourceType: "module",
   },
+  rules: {
+    "no-mixed-operators": ["error", {
+      // ExtendScript wrongly gives equal precedence to && and ||. #2949
+      groups: [["&&", "||"]]
+    }]
+  }
 }]);
