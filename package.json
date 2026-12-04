@@ -65,7 +65,7 @@
     "nyc": "^18.0.0",
     "qunit": "^2.26.0",
     "rollup": "^2.80.0",
-    "terser": "^4.8.1"
+    "terser": "^5.51.4"
   },
   "scripts": {
     "test": "npm run lint && npm run prepare-tests && npm run test-node",
