@@ -16,6 +16,20 @@
     "client",
     "browser"
   ],
+  "funding": [
+    {
+      "type": "patreon",
+      "url": "https://patreon.com/juliangonggrijp"
+    },
+    {
+      "type": "liberapay",
+      "url": "https://liberapay.com/jgonggrijp/"
+    },
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/jgonggrijp"
+    }
+  ],
   "main": "underscore-umd.js",
   "module": "modules/index-all.js",
   "type": "commonjs",
