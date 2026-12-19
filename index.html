@@ -3045,6 +3045,51 @@ _.chain([1, 2, 3]).reverse().value();
 
       <h2 id="changelog">Change Log</h2>
 
+      <p id="1.13.9">
+        <b class="header">1.13.9</b> &mdash; <small><i>TODO: DATE</i></small> &mdash; <a href="https://github.com/jashkenas/underscore/compare/1.13.8...1.13.9">Diff</a> &mdash; <a href="https://cdn.statically.io/gh/jashkenas/underscore/1.13.9/index.html">Docs</a><br />
+        <ul>
+          <li>
+            Fixes a pre-existing performance issue in <tt>_.isEqual</tt> that
+            was previously hidden by the stack overflow that was fixed in
+            release 1.13.8.
+          </li>
+          <li>
+            Fixes minor edge case inconsistencies
+            in <tt>_.isEqual</tt>, <tt>_.min</tt>/<tt>_.max</tt>
+            and <tt>_.toArray</tt>.
+          </li>
+          <li>
+            Removes PageCDN from the list of CDN URLs in the documentation.
+          </li>
+          <li>
+            Uses <tt>git+https:</tt> instead of <tt>git:</tt> as the repository
+            URL scheme in the package.json.
+          </li>
+          <li>
+            Adds infrastructure for contributors so that any code from NPM
+            packages can be run in a container, isolating it from the host
+            machine.
+          </li>
+          <li>
+            Upgrades the development dependencies.
+          </li>
+          <li>
+            Adds a policy for contributions using generative AI assistance.
+          </li>
+          <li>
+            Clarifies and expands the documentation
+            for <tt>_.restArguments</tt>.
+          </li>
+          <li>
+            Adds a <tt>funding</tt> field to the package.json and a new funding
+            option.
+          </li>
+          <li>
+            Other documentation enhancements.
+          </li>
+        </ul>
+      </p>
+
       <p id="1.13.8">
         <b class="header">1.13.8</b> &mdash; <small><i>February 19, 2026</i></small> &mdash; <a href="https://github.com/jashkenas/underscore/compare/1.13.7...1.13.8">Diff</a> &mdash; <a href="https://cdn.statically.io/gh/jashkenas/underscore/1.13.8/index.html">Docs</a><br />
         <ul>
