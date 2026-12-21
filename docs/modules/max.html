@@ -870,7 +870,8 @@
             <div class="content"><div class='highlight'><pre><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">max</span>(<span class="hljs-params">obj, iteratee, context</span>) {
   <span class="hljs-keyword">var</span> result = -<span class="hljs-title class_">Infinity</span>, lastComputed = -<span class="hljs-title class_">Infinity</span>,
       value, computed;
-  <span class="hljs-keyword">if</span> (iteratee == <span class="hljs-literal">null</span> || (<span class="hljs-keyword">typeof</span> iteratee == <span class="hljs-string">&#x27;number&#x27;</span> &amp;&amp; <span class="hljs-keyword">typeof</span> obj[<span class="hljs-number">0</span>] != <span class="hljs-string">&#x27;object&#x27;</span> &amp;&amp; obj != <span class="hljs-literal">null</span>)) {
+  <span class="hljs-keyword">if</span> (obj == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> result;
+  <span class="hljs-keyword">if</span> (iteratee == <span class="hljs-literal">null</span> || (<span class="hljs-keyword">typeof</span> iteratee == <span class="hljs-string">&#x27;number&#x27;</span> &amp;&amp; <span class="hljs-keyword">typeof</span> obj[<span class="hljs-number">0</span>] != <span class="hljs-string">&#x27;object&#x27;</span>)) {
     obj = <span class="hljs-title function_">isArrayLike</span>(obj) ? obj : <span class="hljs-title function_">values</span>(obj);
     <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>, length = obj.<span class="hljs-property">length</span>; i &lt; length; i++) {
       value = obj[i];

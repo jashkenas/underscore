@@ -858,7 +858,9 @@
 <span class="hljs-keyword">import</span> isDataView <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./isDataView.js&#x27;</span>;
 <span class="hljs-keyword">import</span> keys <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./keys.js&#x27;</span>;
 <span class="hljs-keyword">import</span> has <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./_has.js&#x27;</span>;
-<span class="hljs-keyword">import</span> toBufferView <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./_toBufferView.js&#x27;</span>;</pre></div></div>
+<span class="hljs-keyword">import</span> toBufferView <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./_toBufferView.js&#x27;</span>;
+<span class="hljs-keyword">import</span> random <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./random.js&#x27;</span>;
+<span class="hljs-keyword">import</span> uniqueId <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./uniqueId.js&#x27;</span>;</pre></div></div>
             
         </li>
         
@@ -869,11 +871,17 @@
               <div class="pilwrap ">
                 <a class="pilcrow" href="#section-2">&#182;</a>
               </div>
-              <p>We use this string twice, so give it a name for minification.</p>
+              <p>In environments that don’t have <code>Map</code>, <code>isEqual</code> will perform a linear search
+in order to detect cycles in the compared objects. This causes quadratic
+runtime complexity in the depth of the compared objects. To prevent the CPU
+from wasting billions of cycles on excessively deep objects, we impose a
+limit on the total number of comparisons per call to <code>isEqual</code>. This limit is
+chosen to be generous while also keeping performance degradation at a
+minimum.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">var</span> tagDataView = <span class="hljs-string">&#x27;[object DataView]&#x27;</span>;</pre></div></div>
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">var</span> comparisonLimit = <span class="hljs-number">5e7</span>;</pre></div></div>
             
         </li>
         
@@ -884,11 +892,12 @@
               <div class="pilwrap ">
                 <a class="pilcrow" href="#section-3">&#182;</a>
               </div>
-              <p>Perform a deep comparison to check if two objects are equal.</p>
+              <p>Internal helper for isEqual to create a simple, specialized lookup
+datastructure for cycle detection in nested objects.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">isEqual</span>(<span class="hljs-params">a, b</span>) {</pre></div></div>
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">function</span> <span class="hljs-title function_">cycleTracker</span>(<span class="hljs-params"></span>) {</pre></div></div>
             
         </li>
         
@@ -898,6 +907,337 @@
               
               <div class="pilwrap ">
                 <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>The lookup object. It keeps track of data and has methods.
+If possible, use the modern <code>Map</code> datastructure.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> <span class="hljs-title class_">Map</span> === <span class="hljs-string">&#x27;function&#x27;</span>) <span class="hljs-keyword">return</span> {
+    <span class="hljs-attr">map</span>: <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>(),</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>Besides a map, we also keep an array so we know which object was added
+last.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attr">tracked</span>: [],</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Store the fact that <code>a</code> and <code>b</code> appeared at the same position in the
+composition tree on either side of the comparison.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attr">push</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params">a, b</span>) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">tracked</span>.<span class="hljs-title function_">push</span>(a);
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">map</span>.<span class="hljs-title function_">set</span>(a, b);
+    },</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Remove the last added pair.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attr">pop</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params"></span>) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">map</span>[<span class="hljs-string">&#x27;delete&#x27;</span>](<span class="hljs-variable language_">this</span>.<span class="hljs-property">tracked</span>.<span class="hljs-title function_">pop</span>());
+    },</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>Check whether we have seen <code>a</code> before.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attr">has</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params">a</span>) {
+      <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">map</span>.<span class="hljs-title function_">has</span>(a);
+    },</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-9">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-9">&#182;</a>
+              </div>
+              <p>Check whether <code>b</code> was previously seen at the same point of comparison as
+<code>a</code>. This method is only invoked if <code>this.has(a)</code> returned <code>true</code>.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attr">match</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params">a, b</span>) {
+      <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">map</span>.<span class="hljs-title function_">get</span>(a) === b;
+    },</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-10">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-10">&#182;</a>
+              </div>
+              <p>As soon as we find any difference, we can stop the comparison and return
+<code>false</code>. This methods is invoked in that scenario to clean up remaining
+data, so we don’t create memory leaks.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attr">abort</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params">a, b</span>) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">tracked</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">map</span>.<span class="hljs-title function_">clear</span>();</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-11">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-11">&#182;</a>
+              </div>
+              <p>Return <code>false</code> so we can clean up and return in a single statement.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    }
+  };</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-12">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-12">&#182;</a>
+              </div>
+              <p>We now enter the alternative branch, a situation where <code>Map</code> is not
+available.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-13">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-13">&#182;</a>
+              </div>
+              <p>The fallback lookup structure. It has the same interface as the one based
+on <code>Map</code>, but uses linear search instead. Because of this, the runtime
+complexity is quadratic in the depth of the compared objects.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-keyword">return</span> {
+    <span class="hljs-attr">tracked</span>: [],
+    <span class="hljs-attr">trackedB</span>: [],
+    <span class="hljs-attr">lookups</span>: <span class="hljs-number">0</span>,
+    <span class="hljs-attr">push</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params">a, b</span>) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">tracked</span>.<span class="hljs-title function_">push</span>(a);
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">trackedB</span>.<span class="hljs-title function_">push</span>(b);
+    },
+    <span class="hljs-attr">pop</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params"></span>) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">tracked</span>.<span class="hljs-title function_">pop</span>();
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">trackedB</span>.<span class="hljs-title function_">pop</span>();
+    },
+    <span class="hljs-attr">has</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params">a</span>) {</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-14">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-14">&#182;</a>
+              </div>
+              <p>While the algorithm could run to arbitrary comparison depth in
+principle, the quadratic runtime cost is going to hurt performance
+significantly once the depth reaches over a few thousand levels. To
+prevent excessive performance degradation, we keep track of the number
+of comparisons and abort the operation when this number passes a limit.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">lookups</span> &gt;= comparisonLimit) <span class="hljs-keyword">throw</span> <span class="hljs-title class_">RangeError</span>(
+        <span class="hljs-string">&#x27;Comparison limit exceeded. Wrap call to isEqual in try/catch or &#x27;</span> +
+        <span class="hljs-string">&#x27;limit the depth of compared objects.&#x27;</span>
+      );</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-15">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-15">&#182;</a>
+              </div>
+              <p>The following loop is <strong>the</strong> hot loop, so we keep it as light as
+possible.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>, l = <span class="hljs-variable language_">this</span>.<span class="hljs-property">tracked</span>.<span class="hljs-property">length</span>; i &lt; l; ++i) {
+        <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">tracked</span>[i] === a) <span class="hljs-keyword">break</span>;
+      }</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-16">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-16">&#182;</a>
+              </div>
+              <p>We only update the number of comparisons after the loop, exploiting the
+fact that <code>i</code> is still in scope and contains the approximate number of
+comparisons made. <code>this.lookups</code> can exceed <code>comparisonLimit</code> as a
+result, but this is unproblematic.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-variable language_">this</span>.<span class="hljs-property">lookups</span> += i;</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-17">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-17">&#182;</a>
+              </div>
+              <p>Return the index where <code>a</code> was found, plus one so it doesn’t look
+falsy.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span> i &lt; l ? i + <span class="hljs-number">1</span> : <span class="hljs-literal">false</span>;
+    },</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-18">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-18">&#182;</a>
+              </div>
+              <p>The <code>match</code> method takes one argument more than the corresponding method
+in the <code>Map</code>-based variant, because we just need to know whether the <code>a</code>
+and the <code>b</code> appear at the same index within their respective tracking
+arrays. The index of <code>a</code> was already found and returned in the call to
+<code>match</code>.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attr">match</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params">a, b, i</span>) {</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-19">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-19">&#182;</a>
+              </div>
+              <p><code>match</code> added one to the index so it would be truthy, so we have to
+subtract one again over here.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">trackedB</span>[i - <span class="hljs-number">1</span>] === b;
+    },
+    <span class="hljs-attr">abort</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params"></span>) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">tracked</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">trackedB</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    }
+  };
+}</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-20">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-20">&#182;</a>
+              </div>
+              <p>We use this string twice, so give it a name for minification.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">var</span> tagDataView = <span class="hljs-string">&#x27;[object DataView]&#x27;</span>;</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-21">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-21">&#182;</a>
+              </div>
+              <p>Perform a deep comparison to check if two objects are equal.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">isEqual</span>(<span class="hljs-params">a, b</span>) {</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-22">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-22">&#182;</a>
               </div>
               <p>Keep track of which pairs of values need to be compared. We will be
 trampolining on this stack instead of using function recursion.
@@ -910,26 +1250,26 @@ trampolining on this stack instead of using function recursion.
         </li>
         
         
-        <li id="section-5">
+        <li id="section-23">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-5">&#182;</a>
+                <a class="pilcrow" href="#section-23">&#182;</a>
               </div>
-              <p>Initializing stacks of traversed objects for cycle detection.</p>
+              <p>Create a specialized datastructure for cycle detection.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>  <span class="hljs-keyword">var</span> aStack = [], bStack = [];</pre></div></div>
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-keyword">var</span> tracker = <span class="hljs-title function_">cycleTracker</span>();</pre></div></div>
             
         </li>
         
         
-        <li id="section-6">
+        <li id="section-24">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-6">&#182;</a>
+                <a class="pilcrow" href="#section-24">&#182;</a>
               </div>
               <p>Keep traversing pairs until there is nothing left to compare.</p>
 
@@ -941,34 +1281,19 @@ trampolining on this stack instead of using function recursion.
         </li>
         
         
-        <li id="section-7">
+        <li id="section-25">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-7">&#182;</a>
+                <a class="pilcrow" href="#section-25">&#182;</a>
               </div>
               <p>As a special case, a single <code>true</code> on the todo means that we can
-unwind the cycle detection stacks.</p>
+pop from the cycle tracker.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (frame === <span class="hljs-literal">true</span>) {</pre></div></div>
-            
-        </li>
-        
-        
-        <li id="section-8">
-            <div class="annotation">
-              
-              <div class="pilwrap ">
-                <a class="pilcrow" href="#section-8">&#182;</a>
-              </div>
-              <p>Remove the first object from the stack of traversed objects.</p>
-
-            </div>
-            
-            <div class="content"><div class='highlight'><pre>      aStack.<span class="hljs-title function_">pop</span>();
-      bStack.<span class="hljs-title function_">pop</span>();
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (frame === <span class="hljs-literal">true</span>) {
+      tracker.<span class="hljs-title function_">pop</span>();
       <span class="hljs-keyword">continue</span>;
     }
     a = frame.<span class="hljs-property">a</span>;
@@ -977,11 +1302,11 @@ unwind the cycle detection stacks.</p>
         </li>
         
         
-        <li id="section-9">
+        <li id="section-26">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-9">&#182;</a>
+                <a class="pilcrow" href="#section-26">&#182;</a>
               </div>
               <p>Identical objects are equal. <code>0 === -0</code>, but they aren’t identical.
 See the <a href="https://wiki.ecmascript.org/doku.php?id=harmony:egal">Harmony <code>egal</code> proposal</a>.</p>
@@ -990,66 +1315,68 @@ See the <a href="https://wiki.ecmascript.org/doku.php?id=harmony:egal">Harmony <
             
             <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (a === b) {
       <span class="hljs-keyword">if</span> (a !== <span class="hljs-number">0</span> || <span class="hljs-number">1</span> / a === <span class="hljs-number">1</span> / b) <span class="hljs-keyword">continue</span>;
-      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+      <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
     }</pre></div></div>
             
         </li>
         
         
-        <li id="section-10">
+        <li id="section-27">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-10">&#182;</a>
+                <a class="pilcrow" href="#section-27">&#182;</a>
               </div>
               <p><code>null</code> or <code>undefined</code> only equal to itself (strict comparison).</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (a == <span class="hljs-literal">null</span> || b == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;</pre></div></div>
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (a == <span class="hljs-literal">null</span> || b == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();</pre></div></div>
             
         </li>
         
         
-        <li id="section-11">
+        <li id="section-28">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-11">&#182;</a>
+                <a class="pilcrow" href="#section-28">&#182;</a>
               </div>
               <p><code>NaN</code>s are equivalent, but non-reflexive.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (a !== a) {
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (a !== a &amp;&amp; <span class="hljs-keyword">typeof</span> b !== <span class="hljs-string">&#x27;object&#x27;</span>) {
       <span class="hljs-keyword">if</span> (b !== b) <span class="hljs-keyword">continue</span>;
-      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+      <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
     }</pre></div></div>
             
         </li>
         
         
-        <li id="section-12">
+        <li id="section-29">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-12">&#182;</a>
+                <a class="pilcrow" href="#section-29">&#182;</a>
               </div>
               <p>Exhaust primitive checks</p>
 
             </div>
             
             <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">var</span> type = <span class="hljs-keyword">typeof</span> a;
-    <span class="hljs-keyword">if</span> (type !== <span class="hljs-string">&#x27;function&#x27;</span> &amp;&amp; type !== <span class="hljs-string">&#x27;object&#x27;</span> &amp;&amp; <span class="hljs-keyword">typeof</span> b != <span class="hljs-string">&#x27;object&#x27;</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;</pre></div></div>
+    <span class="hljs-keyword">if</span> (type !== <span class="hljs-string">&#x27;function&#x27;</span> &amp;&amp; type !== <span class="hljs-string">&#x27;object&#x27;</span> &amp;&amp; <span class="hljs-keyword">typeof</span> b != <span class="hljs-string">&#x27;object&#x27;</span>) {
+      <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
+    }</pre></div></div>
             
         </li>
         
         
-        <li id="section-13">
+        <li id="section-30">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-13">&#182;</a>
+                <a class="pilcrow" href="#section-30">&#182;</a>
               </div>
               <p>Unwrap any wrapped objects.</p>
 
@@ -1061,34 +1388,34 @@ See the <a href="https://wiki.ecmascript.org/doku.php?id=harmony:egal">Harmony <
         </li>
         
         
-        <li id="section-14">
+        <li id="section-31">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-14">&#182;</a>
+                <a class="pilcrow" href="#section-31">&#182;</a>
               </div>
               <p>Compare <code>[[Class]]</code> names.</p>
 
             </div>
             
             <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">var</span> className = toString.<span class="hljs-title function_">call</span>(a);
-    <span class="hljs-keyword">if</span> (className !== toString.<span class="hljs-title function_">call</span>(b)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;</pre></div></div>
+    <span class="hljs-keyword">if</span> (className !== toString.<span class="hljs-title function_">call</span>(b)) <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();</pre></div></div>
             
         </li>
         
         
-        <li id="section-15">
+        <li id="section-32">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-15">&#182;</a>
+                <a class="pilcrow" href="#section-32">&#182;</a>
               </div>
               <p>Work around a bug in IE 10 - Edge 13.</p>
 
             </div>
             
             <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (hasDataViewBug &amp;&amp; className == <span class="hljs-string">&#x27;[object Object]&#x27;</span> &amp;&amp; <span class="hljs-title function_">isDataView</span>(a)) {
-      <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">isDataView</span>(b)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+      <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">isDataView</span>(b)) <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
       className = tagDataView;
     }
     <span class="hljs-keyword">switch</span> (className) {</pre></div></div>
@@ -1096,11 +1423,11 @@ See the <a href="https://wiki.ecmascript.org/doku.php?id=harmony:egal">Harmony <
         </li>
         
         
-        <li id="section-16">
+        <li id="section-33">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-16">&#182;</a>
+                <a class="pilcrow" href="#section-33">&#182;</a>
               </div>
               <p>These types are compared by value.</p>
 
@@ -1111,11 +1438,11 @@ See the <a href="https://wiki.ecmascript.org/doku.php?id=harmony:egal">Harmony <
         </li>
         
         
-        <li id="section-17">
+        <li id="section-34">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-17">&#182;</a>
+                <a class="pilcrow" href="#section-34">&#182;</a>
               </div>
               <p>RegExps are coerced to strings for comparison (Note: ‘’ + /a/i === ‘/a/i’)</p>
 
@@ -1126,11 +1453,11 @@ See the <a href="https://wiki.ecmascript.org/doku.php?id=harmony:egal">Harmony <
         </li>
         
         
-        <li id="section-18">
+        <li id="section-35">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-18">&#182;</a>
+                <a class="pilcrow" href="#section-35">&#182;</a>
               </div>
               <p>Primitives and their corresponding object wrappers are equivalent; thus, <code>&quot;5&quot;</code> is
 equivalent to <code>new String(&quot;5&quot;)</code>.</p>
@@ -1138,7 +1465,7 @@ equivalent to <code>new String(&quot;5&quot;)</code>.</p>
             </div>
             
             <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (<span class="hljs-string">&#x27;&#x27;</span> + a === <span class="hljs-string">&#x27;&#x27;</span> + b) <span class="hljs-keyword">continue</span>;
-      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+      <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
     <span class="hljs-keyword">case</span> <span class="hljs-string">&#x27;[object Number]&#x27;</span>:
       todo.<span class="hljs-title function_">push</span>({<span class="hljs-attr">a</span>: +a, <span class="hljs-attr">b</span>: +b});
       <span class="hljs-keyword">continue</span>;
@@ -1148,11 +1475,11 @@ equivalent to <code>new String(&quot;5&quot;)</code>.</p>
         </li>
         
         
-        <li id="section-19">
+        <li id="section-36">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-19">&#182;</a>
+                <a class="pilcrow" href="#section-36">&#182;</a>
               </div>
               <p>Coerce dates and booleans to numeric primitive values. Dates are compared by their
 millisecond representations. Note that invalid dates with millisecond representations
@@ -1161,21 +1488,21 @@ of <code>NaN</code> are not equivalent.</p>
             </div>
             
             <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (+a === +b) <span class="hljs-keyword">continue</span>;
-      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+      <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
     <span class="hljs-keyword">case</span> <span class="hljs-string">&#x27;[object Symbol]&#x27;</span>:
       <span class="hljs-keyword">if</span> (<span class="hljs-title class_">SymbolProto</span>.<span class="hljs-property">valueOf</span>.<span class="hljs-title function_">call</span>(a) === <span class="hljs-title class_">SymbolProto</span>.<span class="hljs-property">valueOf</span>.<span class="hljs-title function_">call</span>(b)) <span class="hljs-keyword">continue</span>;
-      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+      <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
     <span class="hljs-keyword">case</span> <span class="hljs-string">&#x27;[object ArrayBuffer]&#x27;</span>:
     <span class="hljs-keyword">case</span> <span class="hljs-attr">tagDataView</span>:</pre></div></div>
             
         </li>
         
         
-        <li id="section-20">
+        <li id="section-37">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-20">&#182;</a>
+                <a class="pilcrow" href="#section-37">&#182;</a>
               </div>
               <p>Coerce to typed array so we can fall through.</p>
 
@@ -1188,21 +1515,21 @@ of <code>NaN</code> are not equivalent.</p>
     <span class="hljs-keyword">var</span> areArrays = className === <span class="hljs-string">&#x27;[object Array]&#x27;</span>;
     <span class="hljs-keyword">if</span> (!areArrays &amp;&amp; <span class="hljs-title function_">isTypedArray</span>(a)) {
       <span class="hljs-keyword">var</span> byteLength = <span class="hljs-title function_">getByteLength</span>(a);
-      <span class="hljs-keyword">if</span> (byteLength !== <span class="hljs-title function_">getByteLength</span>(b)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+      <span class="hljs-keyword">if</span> (byteLength !== <span class="hljs-title function_">getByteLength</span>(b)) <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
       <span class="hljs-keyword">if</span> (a.<span class="hljs-property">buffer</span> === b.<span class="hljs-property">buffer</span> &amp;&amp; a.<span class="hljs-property">byteOffset</span> === b.<span class="hljs-property">byteOffset</span>) <span class="hljs-keyword">continue</span>;
       areArrays = <span class="hljs-literal">true</span>;
     }
     <span class="hljs-keyword">if</span> (!areArrays) {
-      <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> a != <span class="hljs-string">&#x27;object&#x27;</span> || <span class="hljs-keyword">typeof</span> b != <span class="hljs-string">&#x27;object&#x27;</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;</pre></div></div>
+      <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> a != <span class="hljs-string">&#x27;object&#x27;</span> || <span class="hljs-keyword">typeof</span> b != <span class="hljs-string">&#x27;object&#x27;</span>) <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();</pre></div></div>
             
         </li>
         
         
-        <li id="section-21">
+        <li id="section-38">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-21">&#182;</a>
+                <a class="pilcrow" href="#section-38">&#182;</a>
               </div>
               <p>Objects with different constructors are not equivalent, but <code>Object</code>s or <code>Array</code>s
 from different frames are.</p>
@@ -1213,18 +1540,18 @@ from different frames are.</p>
       <span class="hljs-keyword">if</span> (aCtor !== bCtor &amp;&amp; !(<span class="hljs-title function_">isFunction</span>(aCtor) &amp;&amp; aCtor <span class="hljs-keyword">instanceof</span> aCtor &amp;&amp;
                                <span class="hljs-title function_">isFunction</span>(bCtor) &amp;&amp; bCtor <span class="hljs-keyword">instanceof</span> bCtor)
           &amp;&amp; (<span class="hljs-string">&#x27;constructor&#x27;</span> <span class="hljs-keyword">in</span> a &amp;&amp; <span class="hljs-string">&#x27;constructor&#x27;</span> <span class="hljs-keyword">in</span> b)) {
-        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
       }
     }</pre></div></div>
             
         </li>
         
         
-        <li id="section-22">
+        <li id="section-39">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-22">&#182;</a>
+                <a class="pilcrow" href="#section-39">&#182;</a>
               </div>
               <p>Assume equality for cyclic structures. The algorithm for detecting cyclic
 structures is adapted from ES 5.1 section 15.12.3, abstract operation <code>JO</code>.</p>
@@ -1232,83 +1559,51 @@ structures is adapted from ES 5.1 section 15.12.3, abstract operation <code>JO</
             </div>
             
             <div class="content"><div class='highlight'><pre>
-    <span class="hljs-keyword">var</span> length = aStack.<span class="hljs-property">length</span>;
-    <span class="hljs-keyword">while</span> (length--) {</pre></div></div>
+    <span class="hljs-keyword">var</span> found = tracker.<span class="hljs-title function_">has</span>(a);
+    <span class="hljs-keyword">if</span> (found) {</pre></div></div>
             
         </li>
         
         
-        <li id="section-23">
+        <li id="section-40">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-23">&#182;</a>
+                <a class="pilcrow" href="#section-40">&#182;</a>
               </div>
-              <p>Linear search. Performance is inversely proportional to the number of
-unique nested structures.</p>
+              <p>Depending on the type of <code>tracker</code> used, <code>found</code> may be just a boolean
+or a special value that aids in finding a matching <code>b</code>. For the latter
+reason, we pass it back to <code>tracker.match</code>.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (aStack[length] === a) {</pre></div></div>
-            
-        </li>
-        
-        
-        <li id="section-24">
-            <div class="annotation">
-              
-              <div class="pilwrap ">
-                <a class="pilcrow" href="#section-24">&#182;</a>
-              </div>
-              <p>Cycle detected. Break out of the inner loop and continue the outer
-loop. Step 1:</p>
-
-            </div>
-            
-            <div class="content"><div class='highlight'><pre>        <span class="hljs-keyword">if</span> (bStack[length] === b) <span class="hljs-keyword">break</span>;
-        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
-      }
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (tracker.<span class="hljs-title function_">match</span>(a, b, found)) <span class="hljs-keyword">continue</span>;
+      <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
     }</pre></div></div>
             
         </li>
         
         
-        <li id="section-25">
+        <li id="section-41">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-25">&#182;</a>
+                <a class="pilcrow" href="#section-41">&#182;</a>
               </div>
-              <p>Step 2, use <code>length</code> to verify whether we detected a cycle:</p>
+              <p>Add the objects to the tracker.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (length &gt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">continue</span>;</pre></div></div>
+            <div class="content"><div class='highlight'><pre>    tracker.<span class="hljs-title function_">push</span>(a, b);</pre></div></div>
             
         </li>
         
         
-        <li id="section-26">
+        <li id="section-42">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-26">&#182;</a>
-              </div>
-              <p>Add the first object to the stack of traversed objects.</p>
-
-            </div>
-            
-            <div class="content"><div class='highlight'><pre>    aStack.<span class="hljs-title function_">push</span>(a);
-    bStack.<span class="hljs-title function_">push</span>(b);</pre></div></div>
-            
-        </li>
-        
-        
-        <li id="section-27">
-            <div class="annotation">
-              
-              <div class="pilwrap ">
-                <a class="pilcrow" href="#section-27">&#182;</a>
+                <a class="pilcrow" href="#section-42">&#182;</a>
               </div>
               <p>Remember to remove them again after the recursion below.</p>
 
@@ -1319,42 +1614,43 @@ loop. Step 1:</p>
         </li>
         
         
-        <li id="section-28">
+        <li id="section-43">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-28">&#182;</a>
+                <a class="pilcrow" href="#section-43">&#182;</a>
               </div>
               <p>Recursively compare objects and arrays.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (areArrays) {</pre></div></div>
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">var</span> length;
+    <span class="hljs-keyword">if</span> (areArrays) {</pre></div></div>
             
         </li>
         
         
-        <li id="section-29">
+        <li id="section-44">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-29">&#182;</a>
+                <a class="pilcrow" href="#section-44">&#182;</a>
               </div>
               <p>Compare array lengths to determine if a deep comparison is necessary.</p>
 
             </div>
             
             <div class="content"><div class='highlight'><pre>      length = a.<span class="hljs-property">length</span>;
-      <span class="hljs-keyword">if</span> (length !== b.<span class="hljs-property">length</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;</pre></div></div>
+      <span class="hljs-keyword">if</span> (length !== b.<span class="hljs-property">length</span>) <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();</pre></div></div>
             
         </li>
         
         
-        <li id="section-30">
+        <li id="section-45">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-30">&#182;</a>
+                <a class="pilcrow" href="#section-45">&#182;</a>
               </div>
               <p>Deep compare the contents, ignoring non-numeric properties.</p>
 
@@ -1368,11 +1664,11 @@ loop. Step 1:</p>
         </li>
         
         
-        <li id="section-31">
+        <li id="section-46">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-31">&#182;</a>
+                <a class="pilcrow" href="#section-46">&#182;</a>
               </div>
               <p>Deep compare objects.</p>
 
@@ -1384,34 +1680,34 @@ loop. Step 1:</p>
         </li>
         
         
-        <li id="section-32">
+        <li id="section-47">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-32">&#182;</a>
+                <a class="pilcrow" href="#section-47">&#182;</a>
               </div>
               <p>Ensure that both objects contain the same number of properties before comparing deep equality.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (<span class="hljs-title function_">keys</span>(b).<span class="hljs-property">length</span> !== length) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (<span class="hljs-title function_">keys</span>(b).<span class="hljs-property">length</span> !== length) <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
       <span class="hljs-keyword">while</span> (length--) {</pre></div></div>
             
         </li>
         
         
-        <li id="section-33">
+        <li id="section-48">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-33">&#182;</a>
+                <a class="pilcrow" href="#section-48">&#182;</a>
               </div>
               <p>Deep compare each member</p>
 
             </div>
             
             <div class="content"><div class='highlight'><pre>        key = _keys[length];
-        <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">has</span>(b, key)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">has</span>(b, key)) <span class="hljs-keyword">return</span> tracker.<span class="hljs-title function_">abort</span>();
         todo.<span class="hljs-title function_">push</span>({<span class="hljs-attr">a</span>: a[key], <span class="hljs-attr">b</span>: b[key]});
       }
     }
@@ -1420,11 +1716,11 @@ loop. Step 1:</p>
         </li>
         
         
-        <li id="section-34">
+        <li id="section-49">
             <div class="annotation">
               
               <div class="pilwrap ">
-                <a class="pilcrow" href="#section-34">&#182;</a>
+                <a class="pilcrow" href="#section-49">&#182;</a>
               </div>
               <p>We made it to the end and found no differences.</p>
 
