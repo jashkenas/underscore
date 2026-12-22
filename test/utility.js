@@ -479,7 +479,7 @@
     ];
     _.each(invalidVariableNames, function(name) {
       _.templateSettings.variable = name;
-      assert.throws(function() {
+      assert['throws'](function() {
         _.template('')();
       }, 'code injection through _.templateSettings.variable: ' + name);
       delete _.templateSettings.variable;

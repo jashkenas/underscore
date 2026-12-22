@@ -889,7 +889,7 @@
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">return</span> obj.<span class="hljs-title function_">match</span>(reStrSymbol);
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">return</span> obj.<span class="hljs-title function_">match</span>(reStrSymbol) || [];
   }
   <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isArrayLike</span>(obj)) <span class="hljs-keyword">return</span> <span class="hljs-title function_">map</span>(obj, identity);
   <span class="hljs-keyword">return</span> <span class="hljs-title function_">values</span>(obj);
