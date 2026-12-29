@@ -905,6 +905,11 @@
       assert.ok(!_.isFinite(Symbol('description')), 'described symbols are not numbers');
       assert.ok(!_.isFinite(Object(Symbol())), 'boxed symbols are not numbers');
     }
+    if (typeof BigInt === 'function') {
+      assert.ok(!_.isFinite(BigInt(0)), 'zero bigints are not numbers');
+      assert.ok(!_.isFinite(BigInt(42)), 'bigints are not numbers');
+      assert.ok(!_.isFinite(Object(BigInt(42))), 'boxed bigints are not numbers');
+    }
   });
 
   QUnit.test('isNaN', function(assert) {

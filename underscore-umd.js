@@ -193,9 +193,11 @@
 
   var isArguments$1 = isArguments;
 
+  var isBigInt = tagTester('BigInt');
+
   // Is a given object a finite number?
   function isFinite$1(obj) {
-    return !isSymbol(obj) && _isFinite(obj) && !isNaN(parseFloat(obj));
+    return !isSymbol(obj) && !isBigInt(obj) && _isFinite(obj) && !isNaN(parseFloat(obj));
   }
 
   // Is the given value `NaN`?
