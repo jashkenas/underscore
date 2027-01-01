@@ -130,6 +130,8 @@
 
   var isSymbol = tagTester('Symbol');
 
+  var isBigInt = tagTester('BigInt');
+
   var isArrayBuffer = tagTester('ArrayBuffer');
 
   var isFunction = tagTester('Function');
@@ -192,8 +194,6 @@
   }());
 
   var isArguments$1 = isArguments;
-
-  var isBigInt = tagTester('BigInt');
 
   // Is a given object a finite number?
   function isFinite$1(obj) {
@@ -2036,6 +2036,7 @@
     isRegExp: isRegExp,
     isError: isError,
     isSymbol: isSymbol,
+    isBigInt: isBigInt,
     isArrayBuffer: isArrayBuffer,
     isDataView: isDataView$1,
     isArray: isArray,

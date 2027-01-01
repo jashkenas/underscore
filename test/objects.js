@@ -729,6 +729,17 @@
     }
   });
 
+  QUnit.test('isBigInt', function(assert) {
+    assert.ok(!_.isBigInt(0), 'numbers are not bigints');
+    assert.ok(!_.isBigInt(''), 'strings are not bigints');
+    assert.ok(!_.isBigInt(_.isBigInt), 'functions are not bigints');
+    if (typeof BigInt === 'function') {
+      assert.ok(_.isBigInt(BigInt(0)), 'zero bigints are bigints');
+      assert.ok(_.isBigInt(BigInt(42)), 'bigints are bigints');
+      assert.ok(_.isBigInt(Object(BigInt(42))), 'boxed bigints are bigints');
+    }
+  });
+
   QUnit.test('isNumber', function(assert) {
     assert.ok(!_.isNumber('string'), 'a string is not a number');
     assert.ok(!_.isNumber(arguments), 'the arguments object is not a number');
