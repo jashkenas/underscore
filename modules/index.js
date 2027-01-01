@@ -28,6 +28,7 @@ export { default as isDate } from './isDate.js';
 export { default as isRegExp } from './isRegExp.js';
 export { default as isError } from './isError.js';
 export { default as isSymbol } from './isSymbol.js';
+export { default as isBigInt } from './isBigInt.js';
 export { default as isArrayBuffer } from './isArrayBuffer.js';
 export { default as isDataView } from './isDataView.js';
 export { default as isArray } from './isArray.js';

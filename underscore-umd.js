@@ -130,6 +130,8 @@
 
   var isSymbol = tagTester('Symbol');
 
+  var isBigInt = tagTester('BigInt');
+
   var isArrayBuffer = tagTester('ArrayBuffer');
 
   var isFunction = tagTester('Function');
@@ -195,7 +197,7 @@
 
   // Is a given object a finite number?
   function isFinite$1(obj) {
-    return !isSymbol(obj) && _isFinite(obj) && !isNaN(parseFloat(obj));
+    return !isSymbol(obj) && !isBigInt(obj) && _isFinite(obj) && !isNaN(parseFloat(obj));
   }
 
   // Is the given value `NaN`?
@@ -2034,6 +2036,7 @@
     isRegExp: isRegExp,
     isError: isError,
     isSymbol: isSymbol,
+    isBigInt: isBigInt,
     isArrayBuffer: isArrayBuffer,
     isDataView: isDataView$1,
     isArray: isArray,

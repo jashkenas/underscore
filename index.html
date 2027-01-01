@@ -467,6 +467,7 @@
           <li data-name="isRegExp">- <a href="#isRegExp">isRegExp</a></li>
           <li data-name="isError">- <a href="#isError">isError</a></li>
           <li data-name="isSymbol">- <a href="#isSymbol">isSymbol</a></li>
+          <li data-name="isBigInt">- <a href="#isBigInt">isBigInt</a></li>
           <li data-name="isMap">- <a href="#isMap">isMap</a></li>
           <li data-name="isWeakMap">- <a href="#isWeakMap">isWeakMap</a></li>
           <li data-name="isSet">- <a href="#isSet">isSet</a></li>
@@ -2394,6 +2395,17 @@ try {
       </p>
       <pre>
 _.isSymbol(Symbol());
+=&gt; true
+</pre>
+
+      <p id="isBigInt">
+        <b class="header">isBigInt</b><code>_.isBigInt(object)</code>
+        <a href="docs/modules/isBigInt.html" class="source">source</a>
+        <br />
+        Returns <i>true</i> if <b>object</b> is a <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt">BigInt</a>.
+      </p>
+      <pre>
+_.isBigInt(BigInt(42));
 =&gt; true
 </pre>
 
